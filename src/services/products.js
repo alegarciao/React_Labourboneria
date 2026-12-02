@@ -9,6 +9,6 @@ export async function fetchActiveProducts() {
     .eq('active', true)
     .order('name')
 
-  if (error) throw new Error(error.message || 'No se pudo cargar el catálogo actualizado.')
+  if (error) throw error
   return data
 }

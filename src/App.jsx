@@ -21,7 +21,7 @@ import {
 
 function App() {
   const [location, setLocation] = useState(() => ({ ...readAppLocation(), revision: 0 }))
-  const { cart, setCart, orders, setOrders, lastOrder, setLastOrder, profile, setProfile, setProfileDraft, products, catalogError, catalogLoading } = useShop()
+  const { cart, setCart, orders, setOrders, lastOrder, setLastOrder, profile, setProfile, setProfileDraft, products, catalogError, catalogLoading, catalogConfigured, retryCatalog } = useShop()
   const [toastMessage, setToastMessage] = useState('')
   const [checkoutPending, setCheckoutPending] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
@@ -165,7 +165,12 @@ function App() {
     <>
       <SiteHeader page={location.page} cartCount={getCartCount(cart)} onNavigate={navigate} />
       {catalogLoading && <p className="catalog-warning" role="status">Actualizando los precios del catálogo…</p>}
-      {catalogError && <p className="catalog-warning" role="alert">{catalogError}</p>}
+      {catalogError && (
+        <div className="catalog-warning" role="alert">
+          <span>{catalogError}</span>
+          {catalogConfigured && <button className="catalog-retry" type="button" onClick={retryCatalog} disabled={catalogLoading}>{catalogLoading ? 'Conectando…' : 'Reintentar'}</button>}
+        </div>
+      )}
       {location.page === 'inicio' && <HomePage key={location.revision} products={products} onAdd={addToCart} onNavigate={navigate} />}
       {location.page === 'menu' && <MenuPage key={`${location.revision}-${menuCategory}`} products={products} onAdd={addToCart} initialCategory={menuCategory} />}
       {location.page === 'carrito' && <CartPage key={location.revision} cart={cart} products={products} totals={getCartTotals(cart, products)} onQuantityChange={changeQuantity} onPreferenceChange={updatePreference} onCheckout={checkout} checkoutPending={checkoutPending} checkoutDisabled={catalogLoading || Boolean(catalogError)} catalogUnavailable={Boolean(catalogError)} checkoutError={checkoutError} onClear={clearCart} onNavigate={navigate} />}

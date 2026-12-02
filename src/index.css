@@ -978,11 +978,32 @@ h3 {
 }
 
 .catalog-warning {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   margin: 0;
   padding: 10px 24px;
   color: var(--cafe-noir);
   background: var(--card-tan);
   text-align: center;
+  flex-wrap: wrap;
+}
+
+.catalog-retry {
+  padding: 5px 12px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.catalog-retry:disabled {
+  cursor: wait;
+  opacity: .7;
 }
 
 .checkout-error {

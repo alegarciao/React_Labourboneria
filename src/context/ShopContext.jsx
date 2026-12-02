@@ -12,8 +12,18 @@ export function ShopProvider({ children }) {
   const [profile, setProfile] = useState(loadProfile)
   const [profileDraft, setProfileDraft] = useState(() => profile)
   const [products, setProducts] = useState(PRODUCTS)
-  const [catalogError, setCatalogError] = useState('')
+  const [catalogError, setCatalogError] = useState(() => (
+    isSupabaseConfigured ? '' : 'La conexión con Supabase no está configurada para esta publicación.'
+  ))
   const [catalogLoading, setCatalogLoading] = useState(isSupabaseConfigured)
+  const [catalogRetry, setCatalogRetry] = useState(0)
+
+  function retryCatalog() {
+    if (!isSupabaseConfigured) return
+    setCatalogError('')
+    setCatalogLoading(true)
+    setCatalogRetry((attempt) => attempt + 1)
+  }
 
   useEffect(() => {
     if (!isSupabaseConfigured) return undefined
@@ -36,8 +46,18 @@ export function ShopProvider({ children }) {
           price: Number(row.unit_price),
         })))
         setCatalogError('')
-      } catch {
-        if (!cancelled) setCatalogError('No se pudo actualizar el catálogo desde Supabase. Los precios mostrados podrían estar desactualizados.')
+      } catch (error) {
+        if (!cancelled) {
+          if (error?.code === '42501') {
+            setCatalogError('Supabase rechazó la lectura del catálogo. Revisa que la tabla products permita consultar productos activos.')
+          } else if (error?.code === 'PGRST205' || error?.code === '42P01') {
+            setCatalogError('Supabase no encuentra la tabla products. Revisa que la migración del catálogo esté aplicada.')
+          } else if (error instanceof TypeError || /fetch|network/i.test(error?.message || '')) {
+            setCatalogError('No se pudo conectar con Supabase. Revisa tu conexión y que el proyecto siga activo; puedes volver a intentar aquí.')
+          } else {
+            setCatalogError('Supabase no pudo actualizar el catálogo. Los precios podrían estar desactualizados; puedes volver a intentar.')
+          }
+        }
       } finally {
         requestInProgress = false
         if (!cancelled) setCatalogLoading(false)
@@ -53,7 +73,7 @@ export function ShopProvider({ children }) {
       window.removeEventListener('focus', refreshCatalog)
       window.clearInterval(refreshInterval)
     }
-  }, [])
+  }, [catalogRetry])
 
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart))
@@ -83,6 +103,8 @@ export function ShopProvider({ children }) {
     products,
     catalogError,
     catalogLoading,
+    catalogConfigured: isSupabaseConfigured,
+    retryCatalog,
   }), [cart, orders, lastOrder, profile, profileDraft, products, catalogError, catalogLoading])
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>
