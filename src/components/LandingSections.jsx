@@ -22,6 +22,12 @@ const FAVORITES = [
 export function Hero({ onNavigate }) {
   return (
     <section className="hero">
+      <img
+        className="hero-image"
+        src={`${import.meta.env.BASE_URL}images/hero-cafeteria.jpg`}
+        alt="Interior cálido de una cafetería con barra de café y mesas"
+        fetchPriority="high"
+      />
       <div className="hero-overlay" />
       <div className="hero-content">
         <p className="eyebrow">Café de especialidad &amp; tradición</p>

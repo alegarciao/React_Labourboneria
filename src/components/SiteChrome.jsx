@@ -24,6 +24,7 @@ export function SiteHeader({ page, cartCount, onNavigate }) {
   return (
     <header className="site-header">
       <AppLink className="brand" href="/" aria-label="Ir al inicio" onNavigate={onNavigate}>
+        <img className="brand-logo" src={`${import.meta.env.BASE_URL}images/logo-la-bourboneria.jpeg`} alt="" aria-hidden="true" />
         <span><strong>La Bourboneria</strong></span>
       </AppLink>
       <nav className="main-nav" aria-label="Navegación principal">
